@@ -24,13 +24,23 @@ def recordaudio(filename = "audio.wav", duration = 5, sample_rate=44100):
 def translate():
     audiofile = "temporaryaudio.wav"
     recordaudio(audiofile)
+
     recognizer = sr.Recognizer()
+
     with sr.AudioFile(audiofile) as source:
         print("Processing Audio...")
         audiodata = recognizer.record(source)
-        text = recognizer.recognize_google(audiodata)
-        outputtext.delete(1.0, END)
-        outputtext.insert(END, text)
+
+        try:
+            text = recognizer.recognize_google(audiodata)
+            outputtext.delete(1.0, END)
+            outputtext.insert(END, text)
+
+        except sr.UnknownValueError:
+            messagebox.showerror("Error", "Sorry, could not understand the audio. Please speak clearly.")
+
+        except sr.RequestError:
+            messagebox.showerror("Error", "Internet connection problem.")
 
 def save():
     outputfile = asksaveasfile(defaultextension= ".txt")
